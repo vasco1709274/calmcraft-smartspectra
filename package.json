@@ -1,0 +1,33 @@
+{
+  "name": "calmcraft-smartspectra",
+  "version": "1.0.0",
+  "description": "Bio-adaptive wellbeing companion, hands-free blink accessibility controller, and breath-driven interactive game powered by the Presage SmartSpectra SDK.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsx src/server.ts",
+    "demo": "tsx src/server.ts --demo",
+    "test": "node --import tsx --test test/*.test.ts",
+    "check:sdk": "tsx src/check-sdk.ts"
+  },
+  "keywords": [
+    "smartspectra",
+    "presage",
+    "biofeedback",
+    "wellbeing",
+    "accessibility",
+    "human-sensing",
+    "game"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@smartspectra/node-sdk": "latest",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

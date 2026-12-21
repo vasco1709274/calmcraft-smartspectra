@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalmCraft — Presage SmartSpectra Wellbeing &amp; Tideweaver Studio</title>
+  <style>
+    :root {
+      --bg: #07111e;
+      --panel: rgba(15, 29, 49, 0.85);
+      --border: rgba(125, 211, 252, 0.18);
+      --text: #e6f2ff;
+      --muted: #8fb0cc;
+      --accent: #38bdf8;
+      --mint: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0f243f 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 17, 30, 0.78);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.02em; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
+    .badge.demo { background: rgba(251, 191, 36, 0.15); color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+    .badge.live { background: rgba(52, 211, 153, 0.15); color: var(--mint); border-color: rgba(52, 211, 153, 0.35); }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    button:hover { background: rgba(56, 189, 248, 0.25); transform: translateY(-1px); }
+    button.danger { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.4); color: #fecdd3; }
+    button.danger:hover { background: rgba(251, 113, 133, 0.28); }
+    button.primary { background: linear-gradient(135deg, #0ea5e9, #10b981); border: none; color: #04131f; }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 18px; }
+    .grid-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .metric-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .metric-value { font-size: 1.85rem; font-weight: 700; margin-top: 6px; }
+    .metric-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .hint-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(15, 29, 49, 0.7); font-size: 0.9rem;
+    }
+    .tabs { display: flex; gap: 10px; }
+    .tab-btn.active { background: var(--accent); color: #04131f; border-color: transparent; }
+    .studio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .studio-grid { grid-template-columns: 1fr; } }
+    .orb-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 310px; gap: 18px;
+    }
+    .orb {
+      width: 150px; height: 150px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7dd3fc, #0ea5e9 55%, #0f766e 100%);
+      box-shadow: 0 0 45px rgba(56, 189, 248, 0.45);
+      transition: transform 0.2s linear, box-shadow 0.25s ease;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: #04131f; text-align: center; padding: 12px;
+    }
+    canvas#tideweaver {
+      width: 100%; height: 320px; border-radius: 14px;
+      background: linear-gradient(180deg, #061326 0%, #0b2545 65%, #0f3b5c 100%);
+      border: 1px solid var(--border); display: block;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 9, 18, 0.82);
+      backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 50;
+    }
+    .modal {
+      max-width: 560px; width: 100%; background: #0b192c; border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .modal h2 { margin-top: 0; font-size: 1.3rem; }
+    .modal p, .modal li { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+    .check-row { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; font-size: 0.9rem; }
+    .check-row input { margin-top: 3px; }
+    .hidden { display: none !important; }
+    .nudge { border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.12); color: #fde68a; }
+    .footer-note { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>CalmCraft Studio</h1>
+      <span id="modeBadge" class="badge">Idle — Consent Required</span>
+      <span id="sdkBadge" class="badge">SmartSpectra SDK</span>
+    </div>
+    <div class="actions">
+      <button id="soundBtn" title="Toggle gentle Web Audio harmonics">Sound: Off</button>
+      <button id="exportBtn">Export Summary (JSON)</button>
+      <button id="stopPurgeBtn" class="danger">Stop &amp; Purge Session</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="hintBar" class="hint-bar">
+      <span id="hintText">Waiting for explicit camera &amp; privacy consent…</span>
+      <span id="statusMsg" style="color: var(--mint); font-weight: 600;"></span>
+    </div>
+
+    <section class="grid-metrics">
+      <div class="card">
+        <div class="metric-label">Pulse Rate</div>
+        <div class="metric-value" id="pulseVal">—</div>
+        <div class="metric-sub" id="pulseConf">Confidence: —</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Breathing Rate</div>
+        <div class="metric-value" id="breathVal">—</div>
+        <div class="metric-sub" id="breathTarget">Adaptive target: —</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">HRV (RMSSD)</div>
+        <div class="metric-value" id="hrvVal">—</div>
+        <div class="metric-sub" id="coherenceSub">Coherence: —</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Blink Accessibility</div>
+        <div class="metric-value" id="blinkVal">—</div>
+        <div class="metric-sub" id="doubleBlinkSub">Double-blinks: 0</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Face &amp; Speech</div>
+        <div class="metric-value" id="exprVal">—</div>
+        <div class="metric-sub" id="talkSub">Speaking: No</div>
+      </div>
+    </section>
+
+    <div class="studio-grid">
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0; font-size:1.05rem;">Wellbeing &amp; Accessibility Bio-Pacer</h2>
+          <span class="badge" id="coherenceBadge">Coherence 0/100</span>
+        </div>
+        <div class="orb-wrap">
+          <div id="breathOrb" class="orb">Ready</div>
+          <div style="text-align:center; color:var(--muted); font-size:0.9rem;">
+            <div><strong>Hands-Free Control:</strong> Double-blink to fire a Starlight Pulse.</div>
+            <div id="eyeShieldText" style="margin-top:6px;">Eye-Strain Shield: Monitoring blink comfort.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0; font-size:1.05rem;">Tideweaver — Breath &amp; Blink Bio-Game</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge" id="scoreBadge">Score 0</span>
+            <button id="pauseGameBtn" style="padding:4px 10px; font-size:0.78rem;">Pause</button>
+          </div>
+        </div>
+        <canvas id="tideweaver" width="560" height="320"></canvas>
+        <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.82rem; color:var(--muted);">
+          <span id="gameStats">Stars: 0 · Fog Cleared: 0 · Streak: 0</span>
+          <span id="flowStats">Flow Aura: 1.00×</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer-note">
+      CalmCraft is an interactive wellness &amp; accessibility studio — not a medical device and not for diagnosis or treatment.
+      No raw video is stored or transmitted by CalmCraft; session metrics stay strictly in local memory until you press Stop &amp; Purge.
+    </div>
+  </main>
+
+  <div id="consentModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Camera Consent &amp; Privacy Notice</h2>
+      <p>
+        CalmCraft uses the <strong>Presage SmartSpectra SDK</strong> to measure contactless human signals
+        (pulse, breathing waveform, HRV, blinking, talking, and expression) locally in real time.
+      </p>
+      <ul>
+        <li><strong>No raw video storage:</strong> CalmCraft never saves or uploads camera frames.</li>
+        <li><strong>Ephemeral local memory:</strong> Metrics stay in memory only and wipe immediately on <em>Stop &amp; Purge</em>.</li>
+        <li><strong>SDK telemetry disabled by default:</strong> <code>enableTelemetry</code> defaults to <code>false</code> unless you opt in below.</li>
+        <li><strong>Non-medical use:</strong> For everyday wellbeing, accessibility, and interactive play only — never medical diagnosis.</li>
+      </ul>
+      <label class="check-row">
+        <input type="checkbox" id="chkCamera" />
+        <span>I consent to local camera sensing (or Demo simulation) for this session.</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="chkNonMedical" />
+        <span>I understand CalmCraft is a non-medical wellbeing &amp; interactive experience.</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="chkTelemetry" />
+        <span>(Optional) Allow Presage SmartSpectra anonymous SDK diagnostic telemetry (default: OFF).</span>
+      </label>
+      <div id="modalError" style="color:var(--rose); font-size:0.85rem; min-height:20px; margin-top:6px;"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+        <button id="startDemoBtn">Start Demo Simulation</button>
+        <button id="startLiveBtn" class="primary">Start Live SmartSpectra Camera</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
+    const ws = new WebSocket(wsProto + "//" + location.host);
+
+    let gamePaused = false;
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("tideweaver");
+    const ctx = canvas.getContext("2d");
+
+    function playChime(freq = 440, dur = 0.25) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    function sendStart(mode) {
+      const cameraGranted = $("chkCamera").checked;
+      const acknowledgedNonMedical = $("chkNonMedical").checked;
+      const telemetryOptIn = $("chkTelemetry").checked;
+      if (!cameraGranted || !acknowledgedNonMedical) {
+        $("modalError").textContent = "Please check both required consent boxes before starting.";
+        return;
+      }
+      $("modalError").textContent = "";
+      ws.send(JSON.stringify({
+        type: "start_session",
+        mode,
+        cameraGranted,
+        acknowledgedNonMedical,
+        telemetryOptIn
+      }));
+    }
+
+    $("startDemoBtn").onclick = () => sendStart("demo");
+    $("startLiveBtn").onclick = () => sendStart("live");
+    $("stopPurgeBtn").onclick = () => ws.send(JSON.stringify({ type: "stop_and_purge" }));
+    $("exportBtn").onclick = () => ws.send(JSON.stringify({ type: "export_summary" }));
+    $("pauseGameBtn").onclick = () => {
+      gamePaused = !gamePaused;
+      $("pauseGameBtn").textContent = gamePaused ? "Resume" : "Pause";
+      ws.send(JSON.stringify({ type: "pause_game", paused: gamePaused }));
+    };
+    $("soundBtn").onclick = () => {
+      soundEnabled = !soundEnabled;
+      $("soundBtn").textContent = "Sound: " + (soundEnabled ? "On" : "Off");
+      if (soundEnabled) playChime(528, 0.25);
+    };
+
+    function drawTideweaver(game, snapshot) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Gentle ocean wave backdrop driven by breathing phase
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.lineWidth = 2;
+      for (let layer = 0; layer < 3; layer++) {
+        ctx.beginPath();
+        const baseY = h * (0.72 + layer * 0.08);
+        for (let x = 0; x <= w; x += 14) {
+          const y = baseY + Math.sin(x * 0.02 + Date.now() * 0.002 + layer) * (8 + layer * 4);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Obstacles (stars and fog)
+      for (const obs of game.obstacles) {
+        const ox = obs.x * w;
+        const oy = obs.y * h;
+        if (obs.kind === "star") {
+          ctx.beginPath();
+          ctx.arc(ox, oy, 9, 0, Math.PI * 2);
+          ctx.fillStyle = "#fde047";
+          ctx.shadowColor = "#fde047";
+          ctx.shadowBlur = 14;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          ctx.beginPath();
+          ctx.arc(ox, oy, 18, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
+          ctx.fill();
+        }
+      }
+
+      // Lantern (player) at x = 0.22 * w
+      const lx = 0.22 * w;
+      const ly = game.lanternY * h;
+
+      // HRV Flow Aura
+      const auraR = 20 * game.flowMultiplier;
+      const grad = ctx.createRadialGradient(lx, ly, 4, lx, ly, auraR);
+      grad.addColorStop(0, "rgba(52, 211, 153, 0.6)");
+      grad.addColorStop(1, "rgba(52, 211, 153, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(lx, ly, auraR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Double-blink Starlight Pulse ring
+      if (game.pulseRingTicks > 0) {
+        const r = (13 - game.pulseRingTicks) * 26;
+        ctx.beginPath();
+        ctx.arc(lx, ly, r, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.75)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // Lantern core
+      ctx.beginPath();
+      ctx.arc(lx, ly, 12, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === "hello") {
+        $("sdkBadge").textContent = "SmartSpectra v" + msg.sdkVersion;
+        if (!msg.hasApiKey) {
+          $("startLiveBtn").title = "Set SMARTSPECTRA_API_KEY in environment to enable Live mode";
+        }
+      } else if (msg.type === "session_started") {
+        $("consentModal").classList.add("hidden");
+        const isDemo = msg.activeSource === "demo-simulator";
+        $("modeBadge").textContent = isDemo ? "DEMO SIMULATION — NOT LIVE VITALS" : "LIVE SMARTSPECTRA SENSING";
+        $("modeBadge").className = "badge " + (isDemo ? "demo" : "live");
+      } else if (msg.type === "error") {
+        $("modalError").textContent = msg.message;
+        $("hintText").textContent = msg.message;
+      } else if (msg.type === "purged") {
+        $("consentModal").classList.remove("hidden");
+        $("modeBadge").textContent = "Purged — Consent Required";
+        $("modeBadge").className = "badge";
+        $("hintText").textContent = "Session stopped and all in-memory signals purged.";
+      } else if (msg.type === "summary") {
+        const blob = new Blob([JSON.stringify(msg.summary, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "calmcraft-session-summary.json";
+        a.click();
+      } else if (msg.type === "frame") {
+        const { snapshot, wellbeing, game } = msg;
+        $("hintText").textContent = snapshot.validationHint;
+        $("statusMsg").textContent = wellbeing.statusMessage;
+        $("hintBar").className = wellbeing.eyeStrainNudge ? "hint-bar nudge" : "hint-bar";
+
+        $("pulseVal").textContent = snapshot.pulseBpm !== null ? snapshot.pulseBpm + " bpm" : "—";
+        $("pulseConf").textContent = "Confidence: " + Math.round(snapshot.pulseConfidence * 100) + "%";
+        $("breathVal").textContent = snapshot.breathingRateBpm !== null ? snapshot.breathingRateBpm + " /min" : "—";
+        $("breathTarget").textContent = "Adaptive target: " + wellbeing.targetBreathingRateBpm + " /min";
+        $("hrvVal").textContent = snapshot.hrvRmssdMs !== null ? snapshot.hrvRmssdMs + " ms" : "—";
+        $("coherenceSub").textContent = "Coherence: " + wellbeing.coherenceScore + "/100";
+        $("blinkVal").textContent = wellbeing.blinkRatePerMin + " /min";
+        $("doubleBlinkSub").textContent = "Double-blinks: " + wellbeing.doubleBlinkCount;
+        $("exprVal").textContent = snapshot.expression || "—";
+        $("talkSub").textContent = "Speaking: " + (snapshot.talking ? "Yes" : "No");
+
+        $("coherenceBadge").textContent = "Coherence " + wellbeing.coherenceScore + "/100";
+        const orb = $("breathOrb");
+        const scale = wellbeing.pacerPhase < 0.45
+          ? 0.85 + (wellbeing.pacerPhase / 0.45) * 0.42
+          : 1.27 - ((wellbeing.pacerPhase - 0.45) / 0.55) * 0.42;
+        orb.style.transform = "scale(" + scale.toFixed(3) + ")";
+        orb.textContent = wellbeing.pacerCue;
+
+        $("eyeShieldText").textContent = wellbeing.eyeStrainNudge
+          ? "Gentle Eye-Strain Nudge: Blink softly & relax gaze."
+          : "Eye-Strain Shield: Healthy blink cadence.";
+
+        $("scoreBadge").textContent = "Score " + game.score;
+        $("gameStats").textContent =
+          "Stars: " + game.starsCollected + " · Fog Cleared: " + game.fogCleared + " · Streak: " + game.streak;
+        $("flowStats").textContent = "Flow Aura: " + game.flowMultiplier.toFixed(2) + "×";
+
+        if (wellbeing.doubleBlinkTriggered) playChime(660, 0.35);
+        drawTideweaver(game, snapshot);
+      }
+    };
+  </script>
+</body>
+</html>
